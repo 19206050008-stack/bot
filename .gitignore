@@ -1,0 +1,18 @@
+.venv/
+sso.txt
+__pycache__/
+*.pyc
+.env
+test-*.py
+*.log
+/turnstilePatch/*.js /turnstilePatch/*.json
+node_modules/
+
+# secrets - jangan pernah commit
+cookies.txt
+*.db
+gsuite/client_secret.json
+gsuite/service_account_credentials.json
+gsuite/extra_keys.txt
+platforms/accounts.txt
+platforms/grok/turnstilePatch/*.enc

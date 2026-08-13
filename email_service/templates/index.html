@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIKEY Mail Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .sidebar { background-color: #ffffff; min-height: 100vh; border-right: 1px solid #dee2e6; }
+        .email-item { cursor: pointer; border-bottom: 1px solid #eee; padding: 12px; }
+        .email-item:hover, .email-item.active { background-color: #e9ecef; }
+        .message-box { background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar: List Email Aktif -->
+            <div class="col-md-3 sidebar p-3">
+                <h4 class="mb-4 text-primary">📧 PIKEY Mail</h4>
+                <div class="list-group" id="email-list">
+                    <!-- Dinamis via JS -->
+                </div>
+            </div>
+
+            <!-- Main Content: Inbox -->
+            <div class="col-md-9 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 id="current-email">Pilih email untuk melihat inbox</h3>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="loadEmails()">🔄 Refresh</button>
+                </div>
+
+                <div class="row">
+                    <!-- List Messages -->
+                    <div class="col-md-4">
+                        <div class="list-group" id="message-list">
+                            <!-- Dinamis via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Message Body -->
+                    <div class="col-md-8">
+                        <div class="message-box p-4" id="message-detail">
+                            <p class="text-muted">Pilih pesan untuk membacanya.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedEmail = "";
+
+        async function loadEmails() {
+            const res = await fetch('/api/active-emails');
+            const data = await res.json();
+            const list = document.getElementById('email-list');
+            list.innerHTML = "";
+            
+            data.forEach(e => {
+                const item = document.createElement('a');
+                item.className = `list-group-item list-group-item-action email-item ${selectedEmail === e.address ? 'active' : ''}`;
+                item.innerHTML = `<strong>${e.address}</strong><br><small class="text-muted">Exp: ${new Date(e.expires_at * 1000).toLocaleString()}</small>`;
+                item.onclick = () => selectEmail(e.address);
+                list.appendChild(item);
+            });
+        }
+
+        async function selectEmail(email) {
+            selectedEmail = email;
+            document.getElementById('current-email').innerText = email;
+            // update active class
+            loadEmails();
+            loadMessages();
+        }
+
+        async function loadMessages() {
+            if (!selectedEmail) return;
+            const res = await fetch(`/api/messages?email=${selectedEmail}`);
+            const data = await res.json();
+            const list = document.getElementById('message-list');
+            list.innerHTML = "";
+
+            if (data.length === 0) {
+                list.innerHTML = "<p class='text-muted p-3'>Inbox kosong</p>";
+                document.getElementById('message-detail').innerHTML = "<p class='text-muted'>Tidak ada pesan.</p>";
+                return;
+            }
+
+            data.forEach(m => {
+                const item = document.createElement('a');
+                item.className = "list-group-item list-group-item-action";
+                item.innerHTML = `<strong>${m.sender}</strong><br>${m.subject}<br><small class="text-muted">${new Date(m.received_at * 1000).toLocaleTimeString()}</small>`;
+                item.onclick = () => showDetail(m);
+                list.appendChild(item);
+            });
+        }
+
+        function showDetail(msg) {
+            const box = document.getElementById('message-detail');
+            box.innerHTML = `
+                <h5>${msg.subject}</h5>
+                <p class="text-muted">Dari: <strong>${msg.sender}</strong> | Diterima: ${new Date(msg.received_at * 1000).toLocaleString()}</p>
+                <hr>
+                <div style="white-space: pre-wrap;">${msg.body}</div>
+            `;
+        }
+
+        // Auto refresh
+        setInterval(() => {
+            loadEmails();
+            loadMessages();
+        }, 5000);
+
+        loadEmails();
+    </script>
+</body>
+</html>

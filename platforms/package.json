@@ -1,0 +1,58 @@
+{
+  "name": "bercocok-tanam",
+  "version": "1.0.0",
+  "description": "Automated CLI tool for harvesting Kiro OAuth refresh tokens and Cloudflare Workers AI API tokens with multi-worker parallel processing and comprehensive error tracking",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
+  "keywords": [
+    "kiro",
+    "cloudflare",
+    "automation",
+    "cli",
+    "puppeteer",
+    "token-harvesting",
+    "oauth",
+    "workers-ai",
+    "parallel-processing",
+    "browser-automation"
+  ],
+  "author": {
+    "name": "Fazril Syaveral Hillaby",
+    "email": "fazril.hillaby@binus.ac.id",
+    "url": "https://www.fazrilsh.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fzrilsh/bercocok-tanam.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fzrilsh/bercocok-tanam/issues"
+  },
+  "homepage": "https://github.com/fzrilsh/bercocok-tanam#readme",
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "ansi-colors": "^4.1.3",
+    "axios": "^1.18.1",
+    "cli-progress": "^3.12.0",
+    "https-proxy-agent": "^9.1.0",
+    "inquirer": "^9.3.7",
+    "ora": "^9.4.1",
+    "puppeteer": "^24.43.1",
+    "puppeteer-extra": "^3.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2"
+  },
+  "devDependencies": {
+    "eslint": "^10.6.0",
+    "eslint-plugin-node": "^11.1.0"
+  },
+  "allowScripts": {
+    "puppeteer@24.43.1": true
+  }
+}
